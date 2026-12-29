@@ -194,3 +194,22 @@ document.querySelectorAll('[data-carousel]').forEach(carousel => {
     img.addEventListener('click', () => openLightbox(imgs, i));
   });
 });
+
+/* COMPTAGE DES CLICS SUR LE NUMÉRO (29/12/2026) */
+/* Une ligne [APPEL] dans le journal CRTT par clic sur un lien tel:.
+   Aucune donnée du visiteur : seulement la page. N'empêche jamais l'appel. */
+(function () {
+  const URL_JOURNAL = 'https://artidevis-chi.vercel.app/api/clic-appel';
+  document.addEventListener('click', function (e) {
+    const lien = e.target.closest && e.target.closest('a[href^="tel:"]');
+    if (!lien) return;
+    try {
+      const corps = JSON.stringify({ page: location.pathname });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(URL_JOURNAL, new Blob([corps], { type: 'text/plain' }));
+      } else {
+        fetch(URL_JOURNAL, { method: 'POST', body: corps, keepalive: true, mode: 'cors' });
+      }
+    } catch (err) { /* le comptage ne doit jamais bloquer l'appel */ }
+  }, { capture: true });
+})();
